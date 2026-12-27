@@ -62,6 +62,7 @@ function Player({ d }: { d: Insights }) {
         <div className="tiles">
           <Tile value={num(d.transfers.given)} label="累计转出星币" sub={`${num(d.transfers.given_times)} 次`} />
           <Tile value={num(d.transfers.received)} label="累计收到星币" />
+          <Tile value={num(d.transfers.received - d.transfers.given)} label="星币净额" sub="收到 − 转出" />
         </div>
       )}
 
@@ -145,6 +146,8 @@ const COMBAT_ROWS: Row[] = [
   ['场均治疗', (c) => num(c.avg_healing, 1)],
   ['最高攻击', (c) => num(c.avg_max_attack, 1)],
   ['移动步数', (c) => num(c.avg_move, 1)],
+  ['场均星币', (c) => num(c.avg_total_gold, 1)],
+  ['场均转账', (c) => num(c.avg_transfer, 1)],
   ['出牌 / 技能', (c) => `${num(c.avg_cards, 1)} / ${num(c.avg_skills, 1)}`],
   ['掷出 6 点', (c) => num(c.avg_dice_six, 2)],
   ['单次最高伤害', (c) => num(c.pk_damage_max)],
@@ -171,8 +174,9 @@ function CombatCard({ combat }: { combat: ModeSummary[] }) {
 }
 
 function RelicsCard({ d }: { d: Insights }) {
+  const rerolls = d.pve.avg_rerolls ?? d.combat.find((c) => c.mode === 'pve')?.avg_rerolls;
   return (
-    <Card title="筹码偏好" note={`${num(d.relic_games)} 局有筹码记录${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join('、')}` : ''}`}>
+    <Card title="筹码偏好" note={`${num(d.relic_games)} 局有筹码记录${rerolls != null ? ` · 场均重掷 ${num(rerolls, 2)}` : ''}${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join('、')}` : ''}`}>
       <ul className="share-list cols">
         {d.relics.map((r) => (
           <li key={r.relic_id}>
