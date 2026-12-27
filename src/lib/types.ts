@@ -65,7 +65,6 @@ export interface PlayerRelic {
   name: string | null;
   games: number;
   pick_rate?: number | null;
-  keep_rate?: number | null;
   avg_order?: number | null;
 }
 
@@ -116,7 +115,6 @@ export interface Insights {
   nick: string;
   names?: NameRecord[];
   is_bot: boolean;
-  first_seen: number | null;
   last_seen: number | null;
   total: number;
   v2_games: number;
@@ -129,7 +127,7 @@ export interface Insights {
   relic_games: number;
   relics: PlayerRelic[];
   first_relics: PlayerRelic[];
-  transfers: { given: number; given_times: number; received: number; to: Transfer[]; from: Transfer[] };
+  transfers: { to: Transfer[]; from: Transfer[] };
   income: NamedShare[];
   spending: NamedShare[];
   bought: UsedItem[];
