@@ -26,7 +26,15 @@ function cacheHeader(status: number, policy: CachePolicy): string {
 async function fixture(path: string): Promise<Response> {
   const name = path.startsWith('/stats') ? 'stats.json' : 'player.json';
   try {
-    const body = await readFile(join(process.cwd(), '.dev-fixtures', name), 'utf-8');
+    let body = await readFile(join(process.cwd(), '.dev-fixtures', name), 'utf-8');
+    // 样本是完整快照时按筛选取出一份
+    const query = new URLSearchParams(path.split('?')[1] ?? '');
+    const data = JSON.parse(body);
+    if (name === 'stats.json' && !Array.isArray(data.heroes)) {
+      const seat = query.get('seat') ?? 'all';
+      const days = query.get('days') ?? '0';
+      body = JSON.stringify({ ...data, seat, days: Number(days), heroes: data.heroes[`${seat}:${days}`], maps: data.maps[days] });
+    }
     return new Response(body, { headers: { 'content-type': 'application/json' } });
   } catch {
     return Response.json({ detail: '本地没有 .dev-fixtures 样本' }, { status: 503 });

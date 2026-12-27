@@ -195,8 +195,13 @@ export interface StatsDay {
   pvp: number;
 }
 
+export type Seat = 'all' | 'front' | 'back' | '1' | '2' | '3' | '4';
+export type Days = 0 | 7 | 30 | 90;
+
 export interface Stats {
   generated_at: number;
+  seat: Seat;
+  days: Days;
   overview: {
     games: number;
     pve: number;

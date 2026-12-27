@@ -4,7 +4,7 @@ import { Suspense, useMemo, useState } from 'react';
 import { HeroArt } from '@/components/HeroArt';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { Card, Empty, ErrorBox, Loading, Meter, Segmented } from '@/components/ui';
-import { MODE_NAME, ago, date, difficultyName, num, pct, splitName } from '@/lib/format';
+import { DAYS, MODE_NAME, SEATS, ago, date, difficultyName, num, pct, splitName } from '@/lib/format';
 import type { Mode, Stats, StatsHero, StatsMap } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 
@@ -35,7 +35,12 @@ function StatsView() {
   const router = useRouter();
   const tab = (TABS.find((t) => t.value === params.get('tab'))?.value ?? 'heroes') as Tab;
   const mode = (params.get('mode') === 'pvp' ? 'pvp' : 'pve') as Mode;
-  const state = useApi<Stats>('/api/stats');
+  const seat = SEATS.find((s) => s.value === params.get('seat'))?.value ?? 'all';
+  const days = DAYS.find((d) => d.value === params.get('days'))?.value ?? '0';
+  // 地图不分号位，避免切号位时重复请求
+  const state = useApi<Stats>(`/api/stats?seat=${tab === 'heroes' ? seat : 'all'}&days=${tab === 'seasons' ? '0' : days}`);
+  const filterNote = [tab === 'heroes' && seat !== 'all' ? SEATS.find((s) => s.value === seat)!.label : '',
+    days !== '0' ? DAYS.find((d) => d.value === days)!.label : ''].filter(Boolean).join(' · ');
 
   function set(change: Record<string, string>) {
     const next = new URLSearchParams(params);
@@ -57,10 +62,16 @@ function StatsView() {
         <Segmented label="统计类别" value={tab} options={TABS} onChange={(v) => set({ tab: v })} />
         {tab !== 'seasons' && <Segmented label="模式" value={mode} options={MODES} onChange={(v) => set({ mode: v })} />}
       </div>
+      {tab !== 'seasons' && (
+        <div className="toolbar">
+          {tab === 'heroes' && <Segmented label="号位" value={seat} options={SEATS} onChange={(v) => set({ seat: v })} />}
+          <Segmented label="时间" value={days} options={DAYS} onChange={(v) => set({ days: v })} />
+        </div>
+      )}
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' && <ErrorBox state={state} />}
-      {state.status === 'ok' && tab === 'heroes' && <Heroes heroes={state.data.heroes} mode={mode} />}
-      {state.status === 'ok' && tab === 'maps' && <Maps maps={state.data.maps} mode={mode} />}
+      {state.status === 'ok' && tab === 'heroes' && <Heroes heroes={state.data.heroes} mode={mode} filter={filterNote} />}
+      {state.status === 'ok' && tab === 'maps' && <Maps maps={state.data.maps} mode={mode} filter={filterNote} />}
       {state.status === 'ok' && tab === 'seasons' && <Seasons stats={state.data} />}
     </>
   );
@@ -117,7 +128,7 @@ function averages(list: StatsHero[]): Partial<Record<HeroSort, number>> {
   return out;
 }
 
-function Heroes({ heroes, mode }: { heroes: StatsHero[]; mode: Mode }) {
+function Heroes({ heroes, mode, filter }: { heroes: StatsHero[]; mode: Mode; filter: string }) {
   const keys = metricsFor(mode);
   const [sortKey, setSort] = useState<HeroSort>('games');
   const sort = keys.includes(sortKey) ? sortKey : 'games';
@@ -149,7 +160,7 @@ function Heroes({ heroes, mode }: { heroes: StatsHero[]; mode: Mode }) {
     <div className="split">
       <Card
         title={`${MODE_NAME[mode]}角色`}
-        note={`共 ${num(all.reduce((s, h) => s + h.games, 0))} 人次 · 出场少于 ${FEW} 次的排在后面`}
+        note={`${filter ? `${filter} · ` : ''}共 ${num(all.reduce((s, h) => s + h.games, 0))} 人次 · 出场少于 ${FEW} 次的排在后面`}
         actions={
           <div className="toolbar">
             <select className="select" value={sort} onChange={(e) => setSort(e.target.value as HeroSort)} aria-label="排序">
@@ -243,7 +254,7 @@ function HeroDetail({ hero, mode, keys, avg }: { hero: StatsHero; mode: Mode; ke
   );
 }
 
-function Maps({ maps, mode }: { maps: StatsMap[]; mode: Mode }) {
+function Maps({ maps, mode, filter }: { maps: StatsMap[]; mode: Mode; filter: string }) {
   const groups = useMemo(() => {
     const byMap = new Map<string, { name: string; modeName: string; games: number; rows: StatsMap[] }>();
     for (const m of maps) {
@@ -261,9 +272,10 @@ function Maps({ maps, mode }: { maps: StatsMap[]; mode: Mode }) {
   const maxGames = Math.max(1, ...groups.map((g) => g.games));
   const pve = mode === 'pve';
 
-  if (!groups.length) return <Card title="地图"><Empty>暂无数据</Empty></Card>;
+  const note = [filter, pve ? '通关率按每局是否有真人玩家获胜计算' : ''].filter(Boolean).join(' · ') || undefined;
+  if (!groups.length) return <Card title="地图" note={note}><Empty>暂无数据</Empty></Card>;
   return (
-    <Card title={`${pve ? '合作' : '对战'}地图`} note={pve ? '通关率按每局是否有真人玩家获胜计算' : undefined}>
+    <Card title={`${pve ? '合作' : '对战'}地图`} note={note}>
       <div className="table-wrap">
         <table className="data">
           <thead>
