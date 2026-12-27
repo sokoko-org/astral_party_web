@@ -56,6 +56,8 @@ main.wrap { padding-block: 8px 48px; display: flex; flex-direction: column; gap:
 .site-foot { color: var(--ink-2); font-size: 13px; padding-block: 24px 40px; border-top: 1px solid var(--border); }
 .site-foot p { margin: 0; }
 .site-foot strong { color: var(--ink); font-weight: 600; }
+.site-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.site-foot a:hover { color: var(--ink); }
 
 /* 首屏与页头在星空色带上，用浅色字 */
 .hero { position: relative; text-align: center; padding: 40px 0 28px; color: #fff; }

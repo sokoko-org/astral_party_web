@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="wrap">{children}</main>
         <footer className="site-foot wrap">
-          <p><strong>星盘</strong> · 数据仅供参考，与游戏官方无关</p>
+          <p><strong>星盘</strong> · 数据仅供参考，与游戏官方无关 · 联系 <a href="mailto:contact@sokoko.org">contact@sokoko.org</a></p>
         </footer>
       </body>
     </html>
