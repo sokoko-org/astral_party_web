@@ -294,3 +294,13 @@ table.data tbody tr:hover > * { background: var(--page); }
     background: radial-gradient(ellipse at 70% 0%, rgba(150, 90, 255, 0.45), transparent 70%), linear-gradient(160deg, #151938, #2c2764);
   }
 }
+
+.radar { position: relative; max-width: 320px; margin: 0 auto 12px; }
+.radar svg { width: 100%; height: auto; display: block; overflow: visible; }
+.radar-ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.radar-spoke { stroke: var(--grid); stroke-width: 1; }
+.radar-label { fill: var(--ink-2); font-size: 12px; }
+.radar-area { fill: var(--series-1); fill-opacity: 0.18; stroke: var(--series-1); stroke-width: 1.5; }
+.radar-dot { fill: var(--series-1); }
+.radar-hit { fill: transparent; cursor: crosshair; }
+.radar-tip { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 20px rgba(23, 26, 44, 0.14); pointer-events: none; }

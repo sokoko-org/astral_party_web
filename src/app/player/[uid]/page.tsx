@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { HeroArt } from '@/components/HeroArt';
 import { HeroAvatar } from '@/components/HeroAvatar';
+import { RadarChart, ratio, ratioDisplay } from '@/components/RadarChart';
 import { SearchBox } from '@/components/SearchBox';
 import { Card, ErrorBox, Loading, Meter } from '@/components/ui';
 import { MODE_NAME, ago, date, num, pct, splitName } from '@/lib/format';
@@ -160,9 +161,22 @@ const COMBAT_ROWS: Row[] = [
   ['BOSS 最后一击', (c) => (c.boss_last_hits ? `${num(c.boss_last_hits)}（${pct(c.boss_rate)}）` : '—')],
 ];
 
+// 雷达图基准：全服玩家场均值
+const BASELINE = { damage: 125.87, injured: 21.46, healing: 12.65, kills: 4.42, move: 73.66, gold: 25.62 };
+
 function CombatCard({ combat }: { combat: ModeSummary[] }) {
+  const main = [...combat].sort((a, b) => b.games - a.games)[0];
+  const axes = main ? [
+    { label: '输出', value: ratio(main.avg_damage, BASELINE.damage), display: ratioDisplay(main.avg_damage, BASELINE.damage) },
+    { label: '击倒', value: ratio(main.avg_kills, BASELINE.kills), display: ratioDisplay(main.avg_kills, BASELINE.kills, 2) },
+    { label: '承伤', value: ratio(main.avg_injured, BASELINE.injured), display: ratioDisplay(main.avg_injured, BASELINE.injured) },
+    { label: '治疗', value: ratio(main.avg_healing, BASELINE.healing), display: ratioDisplay(main.avg_healing, BASELINE.healing, 2) },
+    { label: '机动', value: ratio(main.avg_move, BASELINE.move), display: ratioDisplay(main.avg_move, BASELINE.move) },
+    { label: '发育', value: ratio(main.avg_total_gold, BASELINE.gold), display: ratioDisplay(main.avg_total_gold, BASELINE.gold) },
+  ] : [];
   return (
     <Card title="战斗数据" note="场均值，括号内为单局最高">
+      {axes.length >= 3 && <RadarChart axes={axes} />}
       <div className="table-wrap">
         <table className="data compact">
           <thead>
