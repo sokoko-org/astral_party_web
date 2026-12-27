@@ -1,12 +1,12 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 export function SearchBox({ initial = '', autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState('');
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -16,7 +16,8 @@ export function SearchBox({ initial = '', autoFocus = false }: { initial?: strin
       return;
     }
     setError('');
-    startTransition(() => router.push(`/player/${uid}`));
+    setPending(true);
+    router.push(`/player/${uid}`);
   }
 
   return (
