@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: '星盘 Astrolabe', locale: 'zh_CN', type: 'website' },
 };
 
-export const viewport: Viewport = { themeColor: '#10153a', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#10153a', colorScheme: 'light dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
