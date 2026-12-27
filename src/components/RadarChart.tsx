@@ -53,14 +53,15 @@ export function RadarChart({ axes }: { axes: RadarAxis[] }) {
         <polygon className="radar-area" points={polygon(values)} />
         {values.map((v, i) => {
           const [x, y] = point(i, values.length, v);
+          const [tx, ty] = point(i, values.length, 0.6);
           return (
             <g key={i}>
               <circle className="radar-dot" cx={x} cy={y} r={hover === i ? 4.5 : 3} />
               <circle
                 className="radar-hit"
-                cx={x}
-                cy={y}
-                r={14}
+                cx={tx}
+                cy={ty}
+                r={34}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
               />
