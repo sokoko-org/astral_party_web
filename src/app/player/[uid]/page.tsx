@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { HeroArt } from '@/components/HeroArt';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { SearchBox } from '@/components/SearchBox';
-import { Card, ErrorBox, Loading, Meter, Tile } from '@/components/ui';
+import { Card, ErrorBox, Loading, Meter } from '@/components/ui';
 import { MODE_NAME, ago, date, num, pct, splitName } from '@/lib/format';
-import type { Insights, ModeSummary, NamedShare, PlayerResponse, UsedItem } from '@/lib/types';
+import type { Insights, ModeSummary, NamedShare, PlayerHero, PlayerResponse, UsedItem } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 
 export default function PlayerPage() {
@@ -58,14 +58,6 @@ function Player({ d }: { d: Insights }) {
         )}
       </header>
 
-      {(d.transfers.given > 0 || d.transfers.received > 0) && (
-        <div className="tiles">
-          <Tile value={num(d.transfers.given)} label="累计转出星币" sub={`${num(d.transfers.given_times)} 次`} />
-          <Tile value={num(d.transfers.received)} label="累计收到星币" />
-          <Tile value={num(d.transfers.received - d.transfers.given)} label="星币净额" sub="收到 − 转出" />
-        </div>
-      )}
-
       <div className="grid-2">
         <HeroesCard d={d} />
         <MapsCard d={d} />
@@ -84,23 +76,37 @@ function Player({ d }: { d: Insights }) {
   );
 }
 
+type HeroSort = 'games' | 'win_rate' | 'first_rate';
+
 function HeroesCard({ d }: { d: Insights }) {
+  const [sort, setSort] = useState<HeroSort>('games');
   if (!d.heroes.length) return null;
-  const max = Math.max(...d.heroes.map((h) => h.games));
+  const value = (h: PlayerHero) => sort === 'games' ? h.games : sort === 'win_rate' ? (h.win_rate ?? 0) : (h.first_rate ?? 0);
+  const sorted = [...d.heroes].sort((a, b) => value(b) - value(a));
+  const max = Math.max(...sorted.map(value));
   return (
-    <Card title="常用角色">
+    <Card title="常用角色"
+      actions={
+        <div className="segmented" role="radiogroup" aria-label="排序">
+          {(['games', 'win_rate', 'first_rate'] as HeroSort[]).map((key) => (
+            <button key={key} role="radio" aria-checked={sort === key} onClick={() => setSort(key)}>
+              {{ games: '对局', win_rate: '胜率', first_rate: '第一名' }[key]}
+            </button>
+          ))}
+        </div>
+      }>
       <ul className="rank-list">
-        {d.heroes.map((h) => {
+        {sorted.map((h) => {
           const [name, title] = splitName(h.name, `角色 ${h.hero_id}`);
           return (
             <li key={`${h.hero_id}:${h.mode_category}`}>
               <HeroAvatar id={h.hero_id} name={name} size={40} />
               <div className="rank-main">
                 <div className="rank-title"><strong>{name}</strong>{title && <small>{title}</small>}<span className="tag">{MODE_NAME[h.mode_category]}</span></div>
-                <Meter value={h.games} max={max} label={`${h.games} 局`} />
+                <Meter value={value(h)} max={max} label={`${num(value(h), sort === 'games' ? 0 : 1)}`} />
                 <div className="rank-meta">
                   {num(h.games)} 局 · {h.mode_category === 'pve' ? `通关 ${pct(h.win_rate)}` : `名次 ${num(h.avg_rank, 2)} · 第一 ${pct(h.first_rate)}`}
-                  {' · '}击倒 {num(h.avg_kills, 2)} · 倒地 {num(h.avg_deaths, 2)}
+                  {' · '}伤害 {num(h.avg_damage, 1)} · 击倒 {num(h.avg_kills, 2)} · 倒地 {num(h.avg_deaths, 2)}
                 </div>
               </div>
             </li>
@@ -175,16 +181,24 @@ function CombatCard({ combat }: { combat: ModeSummary[] }) {
 
 function RelicsCard({ d }: { d: Insights }) {
   const rerolls = d.pve.avg_rerolls ?? d.combat.find((c) => c.mode === 'pve')?.avg_rerolls;
+  const orders = d.relics.map((r) => r.avg_order).filter((x): x is number => x != null);
+  const minOrder = orders.length ? Math.min(...orders) : null;
+  const maxOrder = orders.length ? Math.max(...orders) : null;
   return (
     <Card title="筹码偏好" note={`${num(d.relic_games)} 局有筹码记录${rerolls != null ? ` · 场均重掷 ${num(rerolls, 2)}` : ''}${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join('、')}` : ''}`}>
       <ul className="share-list cols">
-        {d.relics.map((r) => (
-          <li key={r.relic_id}>
-            <span className="share-name">{r.name ?? `筹码 ${r.relic_id}`}</span>
-            <Meter value={r.pick_rate} max={100} label={`选取率 ${pct(r.pick_rate)}`} />
-            <span className="share-value">{pct(r.pick_rate)}<small> 保留 {pct(r.keep_rate, 0)}</small></span>
-          </li>
-        ))}
+        {d.relics.map((r) => {
+          const orderTag = r.avg_order != null && minOrder != null && maxOrder != null && minOrder !== maxOrder
+            ? r.avg_order === minOrder ? '早拿' : r.avg_order === maxOrder ? '晚拿' : null
+            : null;
+          return (
+            <li key={r.relic_id}>
+              <span className="share-name">{r.name ?? `筹码 ${r.relic_id}`}{orderTag && <small> · {orderTag}</small>}</span>
+              <Meter value={r.pick_rate} max={100} label={`选取率 ${pct(r.pick_rate)}`} />
+              <span className="share-value">{pct(r.pick_rate)}{r.avg_order != null && <small> 第 {num(r.avg_order, 1)} 手</small>}</span>
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );
@@ -229,7 +243,7 @@ function ItemsCard({ d }: { d: Insights }) {
         ))}
       </div>
       {d.challenges.asked > 0 && (
-        <p className="muted">发起挑战 {num(d.challenges.asked)} 次，其中迎战 {num(d.challenges.fought)} 次</p>
+        <p className="muted">发起挑战 {num(d.challenges.asked)} 次，迎战 {num(d.challenges.fought)} 次（{pct(d.challenges.fought / d.challenges.asked * 100, 0)}）</p>
       )}
     </Card>
   );
