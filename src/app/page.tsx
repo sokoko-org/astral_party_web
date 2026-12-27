@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { DailyChart } from '@/components/DailyChart';
 import { Logo } from '@/components/Logo';
 import { SearchBox } from '@/components/SearchBox';
@@ -41,11 +40,6 @@ function Overview({ stats }: { stats: Stats }) {
       <Card title="每日对局" note={`最近 ${stats.daily.length} 天 · 统计更新于 ${ago(stats.generated_at)}`}>
         <DailyChart days={stats.daily} />
       </Card>
-      <div className="links">
-        <Link href="/stats?tab=heroes" className="link-card"><strong>角色统计</strong><span>出场率、胜率、伤害</span></Link>
-        <Link href="/stats?tab=maps" className="link-card"><strong>地图统计</strong><span>各难度通关率与轮数</span></Link>
-        <Link href="/stats?tab=seasons" className="link-card"><strong>赛季</strong><span>各版本对局量</span></Link>
-      </div>
     </>
   );
 }

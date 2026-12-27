@@ -20,7 +20,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav className="wrap">
             <Link href="/" className="brand"><Logo /><span>星盘</span><small>Astrolabe</small></Link>
             <Link href="/">查战绩</Link>
-            <Link href="/stats">全服统计</Link>
           </nav>
         </header>
         <main className="wrap">{children}</main>

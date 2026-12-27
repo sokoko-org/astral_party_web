@@ -77,6 +77,7 @@ main.wrap { padding-block: 8px 48px; display: flex; flex-direction: column; gap:
 .search input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; font-size: 16px; border-radius: 12px; border: 1px solid var(--axis); background: #fff; color: var(--ink); }
 .search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .search button { height: 48px; padding: 0 26px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #f3d892, #d4a24c); color: #2a1d05; font-size: 16px; font-weight: 700; cursor: pointer; }
+.search button:disabled { opacity: .7; cursor: progress; }
 .search-error { width: 100%; margin: 0; color: #ffb4b4; font-size: 14px; text-align: left; }
 .player-search { padding-top: 12px; }
 .player-search .search { margin-inline: 0; }
@@ -92,10 +93,6 @@ main.wrap { padding-block: 8px 48px; display: flex; flex-direction: column; gap:
 .tile-label { color: var(--ink-2); font-size: 14px; margin-top: 6px; }
 .tile-sub { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
-.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.link-card { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; color: var(--ink); }
-.link-card:hover { text-decoration: none; border-color: var(--series-1); }
-.link-card span { color: var(--ink-2); font-size: 14px; }
 
 .player-head { color: #fff; }
 .player-head h1 { font-size: 34px; display: flex; align-items: center; gap: 10px; word-break: break-all; }

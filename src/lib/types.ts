@@ -146,48 +146,6 @@ export interface PlayerResponse {
   cached: boolean;
 }
 
-export interface StatsHero {
-  hero_id: number;
-  name: string | null;
-  mode: Mode;
-  games: number;
-  wins: number;
-  firsts: number;
-  avg_rank: number | null;
-  avg_damage: number | null;
-  avg_injured: number | null;
-  avg_healing: number | null;
-  avg_kills: number | null;
-  avg_deaths: number | null;
-  dc_rate: number | null;
-  avg_transfer: number | null;
-  avg_max_attack: number | null;
-  win_rate: number | null;
-  first_rate: number | null;
-  pick_rate: number | null;
-}
-
-export interface StatsMap {
-  map_id: number;
-  name: string | null;
-  map_type: number;
-  mode_name: string | null;
-  mode: Mode;
-  difficulty: number | null;
-  games: number;
-  avg_rounds: number | null;
-  win_rate: number | null;
-}
-
-export interface StatsSeason {
-  season: string | null;
-  games: number;
-  pve: number;
-  pvp: number;
-  first_at: number | null;
-  last_at: number | null;
-}
-
 export interface StatsDay {
   day: string;
   games: number;
@@ -195,13 +153,8 @@ export interface StatsDay {
   pvp: number;
 }
 
-export type Seat = 'all' | 'front' | 'back' | '1' | '2' | '3' | '4';
-export type Days = 0 | 7 | 30 | 90;
-
 export interface Stats {
   generated_at: number;
-  seat: Seat;
-  days: Days;
   overview: {
     games: number;
     pve: number;
@@ -211,8 +164,5 @@ export interface Stats {
     avg_rounds: number | null;
     players: number;
   };
-  heroes: StatsHero[];
-  maps: StatsMap[];
-  seasons: StatsSeason[];
   daily: StatsDay[];
 }

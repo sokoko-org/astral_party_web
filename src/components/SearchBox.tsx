@@ -1,11 +1,12 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent } from 'react';
 
 export function SearchBox({ initial = '', autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState('');
+  const [pending, startTransition] = useTransition();
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -15,7 +16,7 @@ export function SearchBox({ initial = '', autoFocus = false }: { initial?: strin
       return;
     }
     setError('');
-    router.push(`/player/${uid}`);
+    startTransition(() => router.push(`/player/${uid}`));
   }
 
   return (
@@ -29,7 +30,7 @@ export function SearchBox({ initial = '', autoFocus = false }: { initial?: strin
         aria-invalid={!!error}
         autoFocus={autoFocus}
       />
-      <button type="submit">查询</button>
+      <button type="submit" disabled={pending}>{pending ? '查询中…' : '查询'}</button>
       {error && <p className="search-error" role="alert">{error}</p>}
     </form>
   );
