@@ -22,7 +22,9 @@ export interface ModeSummary {
   kd: number | null;
   avg_move: number | null;
   avg_max_attack: number | null;
+  avg_total_gold: number | null;
   avg_transfer: number | null;
+  avg_rerolls: number | null;
   avg_cards: number | null;
   avg_skills: number | null;
   avg_dice_six: number | null;
