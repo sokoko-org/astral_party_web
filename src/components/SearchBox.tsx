@@ -1,0 +1,36 @@
+'use client';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
+
+export function SearchBox({ initial = '', autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
+  const router = useRouter();
+  const [value, setValue] = useState(initial);
+  const [error, setError] = useState('');
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const uid = value.trim();
+    if (!/^\d{1,19}$/.test(uid) || /^0+$/.test(uid)) {
+      setError('请输入数字 UID');
+      return;
+    }
+    setError('');
+    router.push(`/player/${uid}`);
+  }
+
+  return (
+    <form className="search" onSubmit={submit} role="search">
+      <input
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        inputMode="numeric"
+        placeholder="输入玩家 UID"
+        aria-label="玩家 UID"
+        aria-invalid={!!error}
+        autoFocus={autoFocus}
+      />
+      <button type="submit">查询</button>
+      {error && <p className="search-error" role="alert">{error}</p>}
+    </form>
+  );
+}

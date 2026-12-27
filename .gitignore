@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env*.local
+.vercel/
+# 本地开发样本含真实玩家昵称，不提交
+.dev-fixtures/
