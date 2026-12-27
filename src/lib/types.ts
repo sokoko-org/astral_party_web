@@ -58,6 +58,12 @@ export interface PlayerMap {
   avg_rank: number | null;
   win_rate: number | null;
   first_rate: number | null;
+  difficulties?: MapDifficulty[];
+}
+
+export interface MapDifficulty {
+  difficulty: number;
+  games: number;
 }
 
 export interface PlayerRelic {

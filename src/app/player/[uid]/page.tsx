@@ -7,7 +7,7 @@ import { HeroAvatar } from '@/components/HeroAvatar';
 import { RadarChart, ratio, ratioDisplay } from '@/components/RadarChart';
 import { SearchBox } from '@/components/SearchBox';
 import { Card, ErrorBox, Loading, Meter } from '@/components/ui';
-import { MODE_NAME, ago, date, num, pct, splitName } from '@/lib/format';
+import { MODE_NAME, ago, date, difficultyName, num, pct, splitName } from '@/lib/format';
 import type { Insights, ModeSummary, NamedShare, PlayerHero, PlayerResponse, UsedItem } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 
@@ -77,25 +77,12 @@ function Player({ d }: { d: Insights }) {
   );
 }
 
-type HeroSort = 'games' | 'win_rate' | 'first_rate';
-
 function HeroesCard({ d }: { d: Insights }) {
-  const [sort, setSort] = useState<HeroSort>('games');
   if (!d.heroes.length) return null;
-  const value = (h: PlayerHero) => sort === 'games' ? h.games : sort === 'win_rate' ? (h.win_rate ?? 0) : (h.first_rate ?? 0);
-  const sorted = [...d.heroes].sort((a, b) => value(b) - value(a));
-  const max = Math.max(...sorted.map(value));
+  const sorted = [...d.heroes].sort((a, b) => b.games - a.games);
+  const max = Math.max(...sorted.map((h) => h.games));
   return (
-    <Card title="常用角色"
-      actions={
-        <div className="segmented" role="radiogroup" aria-label="排序">
-          {(['games', 'win_rate', 'first_rate'] as HeroSort[]).map((key) => (
-            <button key={key} role="radio" aria-checked={sort === key} onClick={() => setSort(key)}>
-              {{ games: '对局', win_rate: '胜率', first_rate: '第一名' }[key]}
-            </button>
-          ))}
-        </div>
-      }>
+    <Card title="常用角色">
       <ul className="rank-list">
         {sorted.map((h) => {
           const [name, title] = splitName(h.name, `角色 ${h.hero_id}`);
@@ -104,7 +91,7 @@ function HeroesCard({ d }: { d: Insights }) {
               <HeroAvatar id={h.hero_id} name={name} size={40} />
               <div className="rank-main">
                 <div className="rank-title"><strong>{name}</strong>{title && <small>{title}</small>}<span className="tag">{MODE_NAME[h.mode_category]}</span></div>
-                <Meter value={value(h)} max={max} label={`${num(value(h), sort === 'games' ? 0 : 1)}`} />
+                <Meter value={h.games} max={max} label={`${h.games} 局`} />
                 <div className="rank-meta">
                   {num(h.games)} 局 · {h.mode_category === 'pve' ? `通关 ${pct(h.win_rate)}` : `名次 ${num(h.avg_rank, 2)} · 第一 ${pct(h.first_rate)}`}
                   {' · '}伤害 {num(h.avg_damage, 1)} · 击倒 {num(h.avg_kills, 2)} · 倒地 {num(h.avg_deaths, 2)}
@@ -119,22 +106,51 @@ function HeroesCard({ d }: { d: Insights }) {
 }
 
 function MapsCard({ d }: { d: Insights }) {
+  const [open, setOpen] = useState<string | null>(null);
   if (!d.maps.length) return null;
   const max = Math.max(...d.maps.map((m) => m.games));
   return (
     <Card title="常玩地图">
       <ul className="rank-list">
-        {d.maps.map((m) => (
-          <li key={`${m.map_id}:${m.mode_category}`}>
-            <div className="rank-main">
-              <div className="rank-title"><strong>{m.name ?? `地图 ${m.map_id}`}</strong><span className="tag">{MODE_NAME[m.mode_category]}</span></div>
-              <Meter value={m.games} max={max} label={`${m.games} 局`} />
-              <div className="rank-meta">
-                {num(m.games)} 局 · {m.mode_category === 'pve' ? `通关 ${pct(m.win_rate)}` : `名次 ${num(m.avg_rank, 2)} · 第一 ${pct(m.first_rate)}`}
+        {d.maps.map((m) => {
+          const key = `${m.map_id}:${m.mode_category}`;
+          const diffs = (m.difficulties ?? []).filter((x) => m.mode_category === 'pve');
+          const expandable = diffs.length > 1;
+          const expanded = open === key;
+          const top = diffs.reduce((a, x) => (x.games > a.games ? x : a), { difficulty: 0, games: 0 });
+          return (
+            <li key={key}>
+              <div
+                className={expandable ? 'rank-main expandable' : 'rank-main'}
+                onClick={expandable ? () => setOpen(expanded ? null : key) : undefined}
+                role={expandable ? 'button' : undefined}
+                aria-expanded={expandable ? expanded : undefined}
+              >
+                <div className="rank-title">
+                  <strong>{m.name ?? `地图 ${m.map_id}`}</strong>
+                  <span className="tag">{MODE_NAME[m.mode_category]}</span>
+                  {diffs.length > 0 && <span className={`tag tag-diff tag-diff-${top.difficulty}`}>{difficultyName(top.difficulty)}</span>}
+                  {expandable && <span className="rank-caret">{expanded ? '收起' : '难度'}</span>}
+                </div>
+                <Meter value={m.games} max={max} label={`${m.games} 局`} />
+                <div className="rank-meta">
+                  {num(m.games)} 局 · {m.mode_category === 'pve' ? `通关 ${pct(m.win_rate)}` : `名次 ${num(m.avg_rank, 2)} · 第一 ${pct(m.first_rate)}`}
+                </div>
+                {expanded && expandable && (
+                  <div className="diff-bars">
+                    {diffs.map((x) => (
+                      <div className="diff-bar" key={x.difficulty}>
+                        <span className="diff-name">{difficultyName(x.difficulty)}</span>
+                        <Meter value={x.games} max={m.games} label={`${x.games} 局`} />
+                        <span className="diff-n">{num(x.games)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );
