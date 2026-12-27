@@ -176,8 +176,9 @@ function CombatCard({ combat }: { combat: ModeSummary[] }) {
   ] : [];
   return (
     <Card title="战斗数据" note="场均值，括号内为单局最高">
-      {axes.length >= 3 && <RadarChart axes={axes} />}
-      <div className="table-wrap">
+      <div className="combat-body">
+        {axes.length >= 3 && <RadarChart axes={axes} />}
+        <div className="table-wrap">
         <table className="data compact">
           <thead>
             <tr><th scope="col">项目</th>{combat.map((c) => <th scope="col" key={c.mode}>{MODE_NAME[c.mode as 'pve' | 'pvp'] ?? c.mode}</th>)}</tr>
@@ -188,6 +189,7 @@ function CombatCard({ combat }: { combat: ModeSummary[] }) {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </Card>
   );

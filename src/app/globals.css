@@ -295,7 +295,9 @@ table.data tbody tr:hover > * { background: var(--page); }
   }
 }
 
-.radar { position: relative; max-width: 320px; margin: 0 auto 12px; }
+.combat-body { display: flex; gap: 20px; align-items: flex-start; }
+.combat-body .table-wrap { flex: 1; min-width: 0; }
+.radar { position: relative; width: 240px; flex-shrink: 0; }
 .radar svg { width: 100%; height: auto; display: block; overflow: visible; }
 .radar-ring { fill: none; stroke: var(--grid); stroke-width: 1; }
 .radar-spoke { stroke: var(--grid); stroke-width: 1; }
@@ -304,3 +306,8 @@ table.data tbody tr:hover > * { background: var(--page); }
 .radar-dot { fill: var(--series-1); }
 .radar-hit { fill: transparent; cursor: crosshair; }
 .radar-tip { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 20px rgba(23, 26, 44, 0.14); pointer-events: none; }
+
+@media (max-width: 720px) {
+  .combat-body { flex-direction: column; }
+  .radar { margin: 0 auto; }
+}
