@@ -6,7 +6,7 @@ import { HeroArt } from '@/components/HeroArt';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { SearchBox } from '@/components/SearchBox';
 import { Card, ErrorBox, Loading, Meter, Tile } from '@/components/ui';
-import { MODE_NAME, ago, num, pct, splitName } from '@/lib/format';
+import { MODE_NAME, ago, date, num, pct, splitName } from '@/lib/format';
 import type { Insights, ModeSummary, NamedShare, PlayerResponse, UsedItem } from '@/lib/types';
 import { useApi } from '@/lib/useApi';
 
@@ -29,12 +29,20 @@ function Player({ d }: { d: Insights }) {
   const pvp = d.pvp.games ? d.pvp : null;
   // 名片用出场最多的角色
   const top = [...d.heroes].sort((a, b) => b.games - a.games)[0];
+  const former = (d.names ?? []).filter(n => n.nick !== d.nick);
   return (
     <>
       <header className="player-card">
         <div className="player-card-info">
           <h1>{d.nick}{d.is_bot && <span className="badge">人机</span>}</h1>
           <p>UID {d.uid} · 最近对局 {ago(d.last_seen)}</p>
+          {former.length > 0 && (
+            <p className="player-card-names">曾用名
+              {former.map(n => (
+                <span key={n.nick} title={`${date(n.first_at)} ~ ${date(n.last_at)} · ${num(n.games)} 局`}>{n.nick}</span>
+              ))}
+            </p>
+          )}
           <div className="player-card-main">
             <div><strong>{num(d.total)}</strong><span>对局</span></div>
             {pve && <div><strong>{pct(pve.clear_rate)}</strong><span>合作通关 · {num(pve.games)} 局</span></div>}

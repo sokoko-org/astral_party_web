@@ -241,6 +241,8 @@ table.data tbody tr:hover > * { background: var(--page); }
 .player-card h1 { font-size: 34px; display: flex; align-items: center; gap: 10px; word-break: break-all; }
 .player-card .badge { color: var(--gold); border-color: rgba(233, 201, 119, 0.5); background: none; }
 .player-card p { margin: 6px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+.player-card-names { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.player-card-names span { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12px; cursor: default; }
 .player-card-main { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; }
 .player-card-main div { display: flex; flex-direction: column; }
 .player-card-main strong { font-size: 26px; line-height: 1.1; }

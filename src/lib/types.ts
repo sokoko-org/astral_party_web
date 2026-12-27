@@ -102,9 +102,17 @@ export interface Rival {
   times: number;
 }
 
+export interface NameRecord {
+  nick: string;
+  games: number;
+  first_at: number | null;
+  last_at: number | null;
+}
+
 export interface Insights {
   uid: number;
   nick: string;
+  names?: NameRecord[];
   is_bot: boolean;
   first_seen: number | null;
   last_seen: number | null;
