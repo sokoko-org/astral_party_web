@@ -51,15 +51,42 @@ export default function PlayerPage() {
   );
 }
 
+function nickHue(nick: string): number {
+  let h = 0;
+  for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) >>> 0;
+  return h % 360;
+}
+
 function Player({ d }: { d: Insights }) {
   const pve = d.pve.games ? d.pve : null;
   const pvp = d.pvp.games ? d.pvp : null;
   const mainMode: Mode = (pvp?.games ?? 0) > (pve?.games ?? 0) ? "pvp" : "pve";
   const [mode, setMode] = useState<"all" | Mode>(mainMode);
+  const switchMode = (next: "all" | Mode) => {
+    const active = document.activeElement as HTMLElement | null;
+    const tab = active?.closest(".segmented") as HTMLElement | null;
+    const beforeTop = tab?.getBoundingClientRect().top ?? null;
+    setMode(next);
+    if (tab && beforeTop !== null) {
+      requestAnimationFrame(() => {
+        const afterTop = tab.getBoundingClientRect().top;
+        const delta = afterTop - beforeTop;
+        if (delta !== 0)
+          window.scrollBy({
+            top: delta,
+            behavior: "instant" as ScrollBehavior,
+          });
+      });
+    }
+  };
+  const h = nickHue(d.nick);
   const top = [...d.heroes].sort((a, b) => b.games - a.games)[0];
   const former = d.names.filter((n) => n.nick !== d.nick);
   return (
-    <>
+    <div
+      style={{ ["--player-dot" as string]: `hsl(${nickHue(d.nick)} 75% 55%)` }}
+      className="player-scope"
+    >
       <header className="player-card">
         <div className="player-card-info">
           <h1>
@@ -117,17 +144,24 @@ function Player({ d }: { d: Insights }) {
       </header>
 
       <div className="grid-2">
-        <HeroesCard d={d} mode={mode} onMode={setMode} />
-        <MapsCard d={d} mode={mode} onMode={setMode} />
+        <HeroesCard d={d} mode={mode} onMode={switchMode} hue={h} />
+        <MapsCard d={d} mode={mode} onMode={switchMode} hue={(h + 40) % 360} />
       </div>
       {d.combat.length > 0 && (
-        <CombatCard combat={d.combat} mode={mode} onMode={setMode} />
+        <CombatCard
+          combat={d.combat}
+          mode={mode}
+          onMode={switchMode}
+          hue={(h + 80) % 360}
+        />
       )}
-      {mode !== "pvp" && d.relics.length > 0 && <RelicsCard d={d} />}
-      <GoldCards d={d} mode={mode} onMode={setMode} />
-      <ItemsCard d={d} mode={mode} onMode={setMode} />
-      <PeopleCard d={d} mode={mode} onMode={setMode} />
-    </>
+      {mode !== "pvp" && d.relics.length > 0 && (
+        <RelicsCard d={d} hue={(h + 120) % 360} />
+      )}
+      <GoldCards d={d} mode={mode} onMode={switchMode} hue={(h + 160) % 360} />
+      <ItemsCard d={d} mode={mode} onMode={switchMode} hue={(h + 200) % 360} />
+      <PeopleCard d={d} mode={mode} onMode={switchMode} hue={(h + 240) % 360} />
+    </div>
   );
 }
 
@@ -165,10 +199,12 @@ function HeroesCard({
   d,
   mode,
   onMode,
+  hue,
 }: {
   d: Insights;
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const heroes =
     mode === "all"
@@ -179,6 +215,7 @@ function HeroesCard({
   const max = sorted.length ? Math.max(...sorted.map((h) => h.games)) : 1;
   return (
     <Card
+      hue={hue}
       title="常用角色"
       actions={
         <ModeTabs
@@ -194,7 +231,7 @@ function HeroesCard({
           const [name, title] = splitName(h.name, `角色 ${h.hero_id}`);
           return (
             <li key={`${h.hero_id}:${h.mode_category}`}>
-              <HeroAvatar id={h.hero_id} name={name} size={40} />
+              <HeroAvatar id={h.hero_id} name={name} size={56} />
               <div className="rank-main">
                 <div className="rank-title">
                   <strong>{name}</strong>
@@ -223,10 +260,12 @@ function MapsCard({
   d,
   mode,
   onMode,
+  hue,
 }: {
   d: Insights;
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const maps =
@@ -235,6 +274,7 @@ function MapsCard({
   const max = maps.length ? Math.max(...maps.map((m) => m.games)) : 1;
   return (
     <Card
+      hue={hue}
       title="常玩地图"
       actions={
         <ModeTabs
@@ -347,10 +387,12 @@ function CombatCard({
   combat,
   mode: filter,
   onMode,
+  hue,
 }: {
   combat: ModeSummary[];
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const shown =
     filter === "all" ? combat : combat.filter((c) => c.mode === filter);
@@ -407,6 +449,7 @@ function CombatCard({
   const gamesOf = (m: Mode) => combat.find((c) => c.mode === m)?.games;
   return (
     <Card
+      hue={hue}
       title="战斗数据"
       note="场均值，括号内为单局最高"
       actions={
@@ -449,7 +492,7 @@ function CombatCard({
   );
 }
 
-function RelicsCard({ d }: { d: Insights }) {
+function RelicsCard({ d, hue }: { d: Insights; hue?: number }) {
   const rerolls =
     d.pve.avg_rerolls ?? d.combat.find((c) => c.mode === "pve")?.avg_rerolls;
   const orders = d.relics
@@ -459,6 +502,7 @@ function RelicsCard({ d }: { d: Insights }) {
   const maxOrder = orders.length ? Math.max(...orders) : null;
   return (
     <Card
+      hue={hue}
       title="筹码偏好"
       note={`${num(d.relic_games)} 局有筹码记录${rerolls != null ? ` · 场均重掷 ${num(rerolls, 2)}` : ""}${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join("、")}` : ""}`}
     >
@@ -504,10 +548,12 @@ function GoldCards({
   d,
   mode,
   onMode,
+  hue,
 }: {
   d: Insights;
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const merge = (a?: NamedShare[], b?: NamedShare[]): NamedShare[] => {
     const map = new Map<string, number>();
@@ -546,10 +592,15 @@ function GoldCards({
   return (
     <div className="grid-2">
       {income.length > 0 && (
-        <SharesCard title="星币来源" rows={income} actions={tabs} />
+        <SharesCard title="星币来源" rows={income} actions={tabs} hue={hue} />
       )}
       {spending.length > 0 && (
-        <SharesCard title="星币花费" rows={spending} actions={tabs} />
+        <SharesCard
+          title="星币花费"
+          rows={spending}
+          actions={tabs}
+          hue={hue == null ? undefined : (hue + 20) % 360}
+        />
       )}
     </div>
   );
@@ -559,13 +610,15 @@ function SharesCard({
   title,
   rows,
   actions,
+  hue,
 }: {
   title: string;
   rows: NamedShare[];
   actions?: ReactNode;
+  hue?: number;
 }) {
   return (
-    <Card title={title} actions={actions}>
+    <Card title={title} actions={actions} hue={hue}>
       <ul className="share-list">
         {rows.map((r) => (
           <li key={r.name}>
@@ -586,10 +639,12 @@ function ItemsCard({
   d,
   mode,
   onMode,
+  hue,
 }: {
   d: Insights;
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const groups: [string, UsedItem[]][] = [
     ["商店购买", d.bought],
@@ -612,6 +667,7 @@ function ItemsCard({
       : `${MODE_NAME[mode]}次数（场均）`;
   return (
     <Card
+      hue={hue}
       title="卡牌与技能"
       note={note}
       actions={
@@ -690,10 +746,12 @@ function PeopleCard({
   d,
   mode,
   onMode,
+  hue,
 }: {
   d: Insights;
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
+  hue?: number;
 }) {
   const mates =
     mode === "all"
@@ -780,6 +838,7 @@ function PeopleCard({
   if (!shown.length) return null;
   return (
     <Card
+      hue={hue}
       title="玩家关系"
       actions={
         <ModeTabs

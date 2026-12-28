@@ -19,7 +19,7 @@ export default function Home() {
         <p className="eyebrow">吉星派对 · 玩家数据</p>
         <h1 className="title">星盘</h1>
         <p className="lede">输入 UID，查看角色偏好、常玩地图、筹码与战斗数据</p>
-        <SearchBox autoFocus />
+        <SearchBox />
       </section>
 
       {state.status === "loading" && <Loading />}
