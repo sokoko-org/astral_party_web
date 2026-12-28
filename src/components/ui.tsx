@@ -26,7 +26,6 @@ export function Card({ title, note, children, actions }: { title: string; note?:
   );
 }
 
-/** 单系列横条，数值文字放在条外 */
 export function Meter({ value, max, label }: { value: number | null | undefined; max: number; label?: string }) {
   const width = value && max > 0 ? Math.max(2, Math.min(100, (value / max) * 100)) : 0;
   return (

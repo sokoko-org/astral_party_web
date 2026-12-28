@@ -1,6 +1,4 @@
-// 数据 API 的返回结构，百分比都是 0~100
-
-export type Mode = 'pve' | 'pvp';
+export type Mode = "pve" | "pvp";
 
 export interface ModeSummary {
   mode_category?: Mode;
@@ -74,18 +72,27 @@ export interface PlayerRelic {
   avg_order?: number | null;
 }
 
+export interface GoldFlow {
+  income: NamedShare[];
+  spending: NamedShare[];
+}
+
 export interface NamedShare {
   name: string;
   value: number;
   share: number | null;
 }
 
+export interface ItemModeStat {
+  total: number;
+  per_game: number | null;
+}
+
 export interface UsedItem {
   item_id: number;
   name: string | null;
-  total: number;
-  games: number;
-  per_game: number | null;
+  pve?: ItemModeStat | null;
+  pvp?: ItemModeStat | null;
 }
 
 export interface Mate {
@@ -119,11 +126,10 @@ export interface NameRecord {
 export interface Insights {
   uid: number;
   nick: string;
-  names?: NameRecord[];
+  names: NameRecord[];
   is_bot: boolean;
   last_seen: number | null;
   total: number;
-  v2_games: number;
   pve: Partial<ModeSummary>;
   pvp: Partial<ModeSummary>;
   disconnect_rate: number | null;
@@ -134,16 +140,18 @@ export interface Insights {
   relics: PlayerRelic[];
   first_relics: PlayerRelic[];
   transfers: { to: Transfer[]; from: Transfer[] };
-  income: NamedShare[];
-  spending: NamedShare[];
+  gold: { pve: GoldFlow; pvp: GoldFlow };
   bought: UsedItem[];
   effects: UsedItem[];
   battle_cards: UsedItem[];
   skills: UsedItem[];
-  challenges: { asked: number; fought: number };
-  mates: Mate[];
-  victims: Rival[];
-  killers: Rival[];
+  challenges: {
+    pve: { asked: number; fought: number } | null;
+    pvp: { asked: number; fought: number } | null;
+  };
+  mates: { pve: Mate[]; pvp: Mate[] };
+  victims: { pve: Rival[]; pvp: Rival[] };
+  killers: { pve: Rival[]; pvp: Rival[] };
 }
 
 export interface PlayerResponse {

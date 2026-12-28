@@ -4,9 +4,7 @@ import { num } from '@/lib/format';
 
 export interface RadarAxis {
   label: string;
-  /** 0~1，越大越靠外 */
   value: number;
-  /** 悬停展示的实际值 */
   display: string;
 }
 
@@ -78,13 +76,11 @@ export function RadarChart({ axes }: { axes: RadarAxis[] }) {
   );
 }
 
-/** 把场均值映射到 0~1：达到基准的 1.5 倍即为满格 */
 export function ratio(value: number | null | undefined, baseline: number): number {
   if (value == null || baseline <= 0) return 0;
   return Math.min(1, value / (baseline * 1.5));
 }
 
-/** 悬停展示：场均值 + 相当于全服平均的几倍 */
 export function ratioDisplay(value: number | null | undefined, baseline: number, digits = 1): string {
   if (value == null) return '—';
   const times = baseline > 0 ? value / baseline : 0;

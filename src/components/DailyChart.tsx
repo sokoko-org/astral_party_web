@@ -6,7 +6,6 @@ import type { StatsDay } from '@/lib/types';
 const H = 180;
 const PAD = { top: 8, right: 8, bottom: 22, left: 40 };
 
-/** 只有顶部两角圆的柱 */
 function topRounded(x: number, y: number, w: number, h: number, r: number): string {
   r = Math.min(r, w / 2, h);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
@@ -19,7 +18,6 @@ function niceMax(value: number): number {
   return 10 * step;
 }
 
-/** 每日对局数，合作 / 对战堆叠 */
 export function DailyChart({ days }: { days: StatsDay[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const width = 720;
@@ -54,7 +52,6 @@ export function DailyChart({ days }: { days: StatsDay[] }) {
             const base = PAD.top + plotH;
             const hPve = y(d.pve);
             const hPvp = y(d.pvp);
-            // 段间留 2px 间隙，只有顶段圆角
             const gap = hPve > 0 && hPvp > 0 ? 2 : 0;
             return (
               <g key={d.day} opacity={hover === null || hover === i ? 1 : 0.45}>

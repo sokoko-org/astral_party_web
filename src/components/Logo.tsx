@@ -1,4 +1,3 @@
-/** 星盘图标：外环刻度 + 指针 + 星 */
 export function Logo({ size = 28 }: { size?: number }) {
   const ticks = Array.from({ length: 24 }, (_, i) => i * 15);
   return (

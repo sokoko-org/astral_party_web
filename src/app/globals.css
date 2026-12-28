@@ -9,7 +9,6 @@
   --axis: #c9cdd9;
   --border: rgba(23, 26, 44, 0.08);
   --wash: #eef3fd;
-  /* 数据色：浅色档，已在白底校验；橙色对比不足 3:1，配图例与数据表 */
   --series-1: #257de0;
   --series-2: #f47230;
   --track: #edf0f6;
