@@ -128,7 +128,7 @@ function MapsCard({ d }: { d: Insights }) {
               >
                 <div className="rank-title">
                   <strong>{m.name ?? `地图 ${m.map_id}`}</strong>
-                  <span className="tag">{MODE_NAME[m.mode_category]}</span>
+                  <span className="tag tag-mode">{MODE_NAME[m.mode_category]}</span>
                   {diffs.length > 0 && <span className={`tag tag-diff tag-diff-${top.difficulty}`}>{difficultyName(top.difficulty)}</span>}
                   {expandable && <span className="rank-caret">{expanded ? '收起' : '难度'}</span>}
                 </div>
