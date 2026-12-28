@@ -40,7 +40,7 @@ function Player({ d }: { d: Insights }) {
           {former.length > 0 && (
             <p className="player-card-names">曾用名
               {former.map(n => (
-                <span key={n.nick} title={`${date(n.first_at)} ~ ${date(n.last_at)} · ${num(n.games)} 局`}>{n.nick}</span>
+                <span key={n.nick}>{n.nick}<small>{date(n.first_at)} ~ {date(n.last_at)} · {num(n.games)} 局</small></span>
               ))}
             </p>
           )}

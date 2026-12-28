@@ -237,6 +237,11 @@ table.data tbody tr:hover > * { background: var(--page); }
   .table-wrap { margin: 0 -16px; padding: 0 16px; }
   .ranking-head, .ranking-row { grid-template-columns: 36px 1fr 4.5em 4.5em; }
   .ranking-head span:nth-child(3), .ranking-row .meter { display: none; }
+  table.data th, table.data td { white-space: normal; }
+  table.data th[scope='rowgroup'] { min-width: 0; }
+  .bar-cell { min-width: 0; }
+  .player-card-info { max-width: 100%; }
+  .player-card-art { opacity: 0.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -258,7 +263,8 @@ table.data tbody tr:hover > * { background: var(--page); }
 .player-card .badge { color: var(--gold); border-color: rgba(233, 201, 119, 0.5); background: none; }
 .player-card p { margin: 6px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
 .player-card-names { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.player-card-names span { padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12px; cursor: default; }
+.player-card-names span { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; max-width: 100%; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 12px; }
+.player-card-names small { color: rgba(255, 255, 255, 0.6); font-size: 11px; }
 .player-card-main { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; }
 .player-card-main div { display: flex; flex-direction: column; }
 .player-card-main strong { font-size: 26px; line-height: 1.1; }
@@ -267,10 +273,6 @@ table.data tbody tr:hover > * { background: var(--page); }
   /* 左侧渐隐接入底色 */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 25%); mask-image: linear-gradient(to right, transparent, #000 25%); }
 .player-card-hero { position: absolute; right: 20px; top: 16px; z-index: 1; font-size: 12px; color: rgba(255, 255, 255, 0.8); background: rgba(22, 27, 74, 0.5); padding: 2px 10px; border-radius: 999px; }
-@media (max-width: 640px) {
-  .player-card-info { max-width: 100%; }
-  .player-card-art { opacity: 0.3; }
-}
 
 /* 夜间模式：跟随系统 prefers-color-scheme，只换调色板 */
 @media (prefers-color-scheme: dark) {
