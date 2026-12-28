@@ -31,7 +31,7 @@
 }
 html {
   min-width: 320px;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-x: none;
 }
 body {
@@ -43,7 +43,7 @@ body {
   min-height: 100vh;
   position: relative;
   font-synthesis: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-x: none;
 }
 a {
@@ -337,9 +337,8 @@ main.wrap {
   padding-top: 22px;
   border-top: 1px dashed var(--axis);
 }
-.player-scope > .section:first-of-type {
+.player-card + .grid-2 > .section {
   border-top: 0;
-  padding-top: 0;
 }
 .section-head {
   display: flex;
