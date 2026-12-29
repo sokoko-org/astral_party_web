@@ -12,6 +12,7 @@ import {
   MODE_NAME,
   ago,
   date,
+  difficultyIcon,
   difficultyName,
   num,
   pct,
@@ -318,6 +319,13 @@ function MapsCard({
                   </span>
                   {diffs.length > 0 && (
                     <span className={`tag tag-diff tag-diff-${top.difficulty}`}>
+                      {difficultyIcon(top.difficulty) && (
+                        <img
+                          className="diff-icon"
+                          src={difficultyIcon(top.difficulty)!}
+                          alt=""
+                        />
+                      )}
                       {difficultyName(top.difficulty)}
                     </span>
                   )}
@@ -339,6 +347,13 @@ function MapsCard({
                     {diffs.map((x) => (
                       <div className="diff-bar" key={x.difficulty}>
                         <span className="diff-name">
+                          {difficultyIcon(x.difficulty) && (
+                            <img
+                              className="diff-icon"
+                              src={difficultyIcon(x.difficulty)!}
+                              alt=""
+                            />
+                          )}
                           {difficultyName(x.difficulty)}
                         </span>
                         <Meter

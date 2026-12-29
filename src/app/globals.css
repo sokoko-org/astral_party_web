@@ -479,23 +479,32 @@ main.wrap {
 }
 .tag-diff {
   border-color: transparent;
-  color: #fff;
-  background: var(--diff-color, var(--ink-3));
+  color: var(--diff-color, var(--ink-3));
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.diff-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  vertical-align: -2px;
 }
 .tag-diff-0 {
-  --diff-color: #6b7280;
+  --diff-color: #7ed321;
 }
 .tag-diff-1 {
-  --diff-color: #16a34a;
+  --diff-color: #f5a623;
 }
 .tag-diff-2 {
-  --diff-color: #d97706;
+  --diff-color: #d0021b;
 }
 .tag-diff-3 {
-  --diff-color: #dc2626;
+  --diff-color: #bd10e0;
 }
 .tag-diff-4 {
-  --diff-color: #7c3aed;
+  --diff-color: #8b0000;
 }
 .rank-meta {
   color: var(--ink-2);
@@ -518,8 +527,11 @@ main.wrap {
   color: var(--ink-2);
 }
 .diff-name {
-  width: 3em;
+  width: 4.2em;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 .diff-bar .meter {
   flex: 1;

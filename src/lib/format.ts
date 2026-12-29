@@ -5,6 +5,14 @@ export function difficultyName(level: number | null | undefined): string {
   return DIFFICULTY[level] ?? `难度 ${level}`;
 }
 
+export function difficultyIcon(
+  level: number | null | undefined,
+): string | null {
+  if (level === null || level === undefined || level < 0 || level > 4)
+    return null;
+  return `/diff/${level}.webp`;
+}
+
 export const MODE_NAME = { pve: "合作", pvp: "对战" } as const;
 
 export function splitName(
