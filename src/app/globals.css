@@ -406,6 +406,7 @@ main.wrap {
 .badge,
 .tag {
   display: inline-block;
+  margin-left: 8px;
   font-size: 12px;
   font-weight: 600;
   padding: 1px 8px;

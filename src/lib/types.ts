@@ -128,6 +128,7 @@ export interface Insights {
   nick: string;
   names: NameRecord[];
   is_bot: boolean;
+  level: number | null;
   last_seen: number | null;
   total: number;
   pve: Partial<ModeSummary>;

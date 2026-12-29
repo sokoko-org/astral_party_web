@@ -51,6 +51,7 @@ export function ago(seconds: number | null | undefined): string {
   const diff = Date.now() / 1000 - seconds;
   if (diff < 3600) return `${Math.max(1, Math.round(diff / 60))} 分钟前`;
   if (diff < 86400) return `${Math.round(diff / 3600)} 小时前`;
-  if (diff < 86400 * 60) return `${Math.round(diff / 86400)} 天前`;
-  return date(seconds);
+  if (diff < 86400 * 30) return `${Math.round(diff / 86400)} 天前`;
+  if (diff < 86400 * 365) return `${Math.round(diff / 86400 / 30)} 个月前`;
+  return `${Math.round(diff / 86400 / 365)} 年前`;
 }

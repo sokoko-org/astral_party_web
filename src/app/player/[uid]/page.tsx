@@ -92,9 +92,13 @@ function Player({ d }: { d: Insights }) {
           <h1>
             {d.nick}
             {d.is_bot && <span className="badge">人机</span>}
+            {d.level != null && d.level > 0 && (
+              <span className="badge">Lv.{d.level}</span>
+            )}
           </h1>
           <p>
-            UID {d.uid} · 最近对局 {ago(d.last_seen)}
+            UID {d.uid} · 最近对局 {date(d.last_seen, true)}（{ago(d.last_seen)}
+            ）
           </p>
           {former.length > 0 && (
             <p className="player-card-names">
