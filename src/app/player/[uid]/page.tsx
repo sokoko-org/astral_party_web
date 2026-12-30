@@ -24,6 +24,7 @@ import type {
   ModeSummary,
   NamedShare,
   PlayerResponse,
+  TitleStat,
   UsedItem,
 } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -160,6 +161,7 @@ function Player({ d }: { d: Insights }) {
           hue={(h + 80) % 360}
         />
       )}
+      <TitlesCard d={d} mode={mode} onMode={switchMode} hue={(h + 100) % 360} />
       {mode !== "pvp" && d.relics.length > 0 && (
         <RelicsCard d={d} hue={(h + 120) % 360} />
       )}
@@ -759,6 +761,69 @@ function mergeRivalRows<T extends { uid: number }>(
 
 function PlayerLink({ uid, nick }: { uid: number; nick: string | null }) {
   return <Link href={`/player/${uid}`}>{nick || uid}</Link>;
+}
+
+function TitlesCard({
+  d,
+  mode,
+  onMode,
+  hue,
+}: {
+  d: Insights;
+  mode: "all" | Mode;
+  onMode: (m: "all" | Mode) => void;
+  hue?: number;
+}) {
+  const t = d.titles;
+  if (!t.pve.length && !t.pvp.length) return null;
+  let rows: TitleStat[];
+  if (mode === "all") {
+    const settled = (d.pve.settled ?? 0) + (d.pvp.settled ?? 0);
+    const merged = new Map<number, TitleStat>();
+    for (const x of [...t.pve, ...t.pvp]) {
+      const prev = merged.get(x.type);
+      merged.set(x.type, { ...x, times: (prev?.times ?? 0) + x.times });
+    }
+    rows = [...merged.values()]
+      .map((x) => ({ ...x, rate: settled ? (x.times / settled) * 100 : null }))
+      .sort((a, b) => b.times - a.times);
+  } else {
+    rows = t[mode];
+  }
+  return (
+    <Card
+      hue={hue}
+      title="常获称号"
+      actions={
+        <ModeTabs
+          pve={d.pve.games}
+          pvp={d.pvp.games}
+          value={mode}
+          onChange={onMode}
+        />
+      }
+    >
+      {rows.length === 0 ? (
+        <p className="muted">这个模式还没有获得过结算称号</p>
+      ) : (
+        <ul className="title-grid">
+          {rows.map((x) => (
+            <li key={x.type} title={x.desc}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/titles/${x.type}.webp`} alt="" loading="lazy" />
+              <div>
+                <strong>{x.title}</strong>
+                <small>{x.desc}</small>
+                <span>
+                  {num(x.times)} 次{x.rate != null && ` · ${pct(x.rate)}`}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
 }
 
 function PeopleCard({

@@ -431,6 +431,43 @@ main.wrap {
   background: var(--series-1);
 }
 
+.title-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.title-grid li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.title-grid img {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.title-grid div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.title-grid small {
+  color: var(--ink-2);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title-grid span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 .rank-list {
   list-style: none;
   margin: 0;

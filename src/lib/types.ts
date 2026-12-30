@@ -31,6 +31,18 @@ export interface ModeSummary {
   boss_rate: number | null;
   clear_rate?: number | null;
   first_rate?: number | null;
+  /** 有结算数据（可计算称号）的场次 */
+  settled?: number;
+}
+
+/** 常获称号：该模式下获得某个结算称号的次数 */
+export interface TitleStat {
+  type: number;
+  title: string;
+  desc: string;
+  times: number;
+  /** 次数 / 有结算数据的场次（%） */
+  rate: number | null;
 }
 
 export interface PlayerHero {
@@ -153,6 +165,7 @@ export interface Insights {
   mates: { pve: Mate[]; pvp: Mate[] };
   victims: { pve: Rival[]; pvp: Rival[] };
   killers: { pve: Rival[]; pvp: Rival[] };
+  titles: { pve: TitleStat[]; pvp: TitleStat[] };
 }
 
 export interface PlayerResponse {
