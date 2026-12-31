@@ -23,6 +23,9 @@ export function SiteHead() {
         <Link href="/" className="nav-link">
           查战绩
         </Link>
+        <Link href="/rank" className="nav-link">
+          排行
+        </Link>
         <ThemeToggle />
       </nav>
     </header>

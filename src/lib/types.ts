@@ -192,7 +192,29 @@ export interface Stats {
   season: string;
   heroes: HeroRate[];
   maps: MapRate[];
+  pairs: PairRate[];
+  relics: Record<"pve" | "pvp", { games: number; items: RelicRate[] }>;
   baseline: Record<"pve" | "pvp", Record<string, number | null>>;
+}
+
+export interface PairRate {
+  difficulty: number;
+  hero_a: number;
+  name_a: string | null;
+  hero_b: number;
+  name_b: string | null;
+  games: number;
+  firsts: number;
+}
+
+export interface RelicRate {
+  relic_id: number;
+  name: string | null;
+  games: number;
+  first_picks: number;
+  firsts: number;
+  avg_order: number | null;
+  heroes: { hero_id: number; name: string | null; games: number }[];
 }
 
 export interface HeroRate {

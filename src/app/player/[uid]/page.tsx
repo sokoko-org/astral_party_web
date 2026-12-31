@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { HeroArt } from "@/components/HeroArt";
 import { HeroAvatar } from "@/components/HeroAvatar";
 import { RadarChart, ratio, ratioDisplay } from "@/components/RadarChart";
+import { RelicIcon } from "@/components/RelicIcon";
 import { SearchBox } from "@/components/SearchBox";
 import { Card, ErrorBox, Loading, Meter, Segmented } from "@/components/ui";
 import {
@@ -17,12 +18,13 @@ import {
   pct,
   splitName,
 } from "@/lib/format";
-import type { Stats,
+import type {
   Insights,
   Mode,
   ModeSummary,
   NamedShare,
   PlayerResponse,
+  Stats,
   TitleStat,
   UsedItem,
 } from "@/lib/types";
@@ -521,52 +523,61 @@ function CombatCard({
 function RelicsCard({ d, hue }: { d: Insights; hue?: number }) {
   const rerolls =
     d.pve.avg_rerolls ?? d.combat.find((c) => c.mode === "pve")?.avg_rerolls;
-  const orders = d.relics
-    .map((r) => r.avg_order)
-    .filter((x): x is number => x != null);
-  const minOrder = orders.length ? Math.min(...orders) : null;
-  const maxOrder = orders.length ? Math.max(...orders) : null;
+  const lastOrder = Math.max(
+    2,
+    ...d.relics.map((r) => Math.ceil(r.avg_order ?? 1)),
+  );
   return (
     <Card
       hue={hue}
       title="筹码偏好"
-      note={`${num(d.relic_games)} 局有筹码记录${rerolls != null ? ` · 场均重掷 ${num(rerolls, 2)}` : ""}${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join("、")}` : ""}`}
+      note={`${num(d.relic_games)} 局有筹码记录${rerolls != null ? ` · 场均重掷 ${num(rerolls, 2)}` : ""}${d.first_relics.length ? ` · 首选常拿 ${d.first_relics.map((r) => r.name ?? r.relic_id).join("、")}` : ""} · 细线刻度为平均拿取手序，越靠左拿得越早`}
     >
-      <ul className="share-list cols">
-        {d.relics.map((r) => {
-          const orderTag =
-            r.avg_order != null &&
-            minOrder != null &&
-            maxOrder != null &&
-            minOrder !== maxOrder
-              ? r.avg_order === minOrder
-                ? "早拿"
-                : r.avg_order === maxOrder
-                  ? "晚拿"
-                  : null
-              : null;
-          return (
-            <li key={r.relic_id}>
-              <span className="share-name">
-                {r.name ?? `筹码 ${r.relic_id}`}
-                {orderTag && <small> · {orderTag}</small>}
-              </span>
+      <ul className="share-list cols relic-pref">
+        {d.relics.map((r) => (
+          <li key={r.relic_id}>
+            <span className="share-name">
+              <RelicIcon id={r.relic_id} />
+              {r.name ?? `筹码 ${r.relic_id}`}
+            </span>
+            <span className="relic-bars">
               <Meter
                 value={r.pick_rate}
                 max={100}
                 label={`选取率 ${pct(r.pick_rate)}`}
               />
-              <span className="share-value">
-                {pct(r.pick_rate)}
-                {r.avg_order != null && (
-                  <small> 第 {num(r.avg_order, 1)} 手</small>
-                )}
-              </span>
-            </li>
-          );
-        })}
+              <OrderMark order={r.avg_order} last={lastOrder} />
+            </span>
+            <span className="share-value">
+              {pct(r.pick_rate)}
+              {r.avg_order != null && (
+                <small> 第 {num(r.avg_order, 1)} 手</small>
+              )}
+            </span>
+          </li>
+        ))}
       </ul>
     </Card>
+  );
+}
+
+function OrderMark({
+  order,
+  last,
+}: {
+  order: number | null | undefined;
+  last: number;
+}) {
+  if (order == null) return <span className="order-track empty" />;
+  const left = Math.min(100, Math.max(0, ((order - 1) / (last - 1)) * 100));
+  return (
+    <span
+      className="order-track"
+      role="img"
+      aria-label={`平均第 ${num(order, 1)} 手拿取`}
+    >
+      <span className="order-tick" style={{ left: `${left}%` }} />
+    </span>
   );
 }
 
