@@ -4,6 +4,7 @@
   --art          cards/{id}.webp
   --relics       relics/{id}.webp
   --relic-table  src/lib/relic-quality.json
+  --hero-names   src/lib/hero-names.json（只保留有头像的角色）
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ parser.add_argument("--photos", type=Path)
 parser.add_argument("--art", type=Path)
 parser.add_argument("--relics", type=Path)
 parser.add_argument("--relic-table", type=Path)
+parser.add_argument("--hero-names", type=Path)
 args = parser.parse_args()
 public = Path(__file__).resolve().parents[1] / "public"
 
@@ -95,3 +97,11 @@ if args.relic_table:
     out = Path(__file__).resolve().parents[1] / "src" / "lib" / "relic-quality.json"
     out.write_text(json.dumps(quality, indent=2) + "\n", encoding="utf-8")
     print(f"relic quality: {len(quality)}")
+
+if args.hero_names:
+    names = json.loads(args.hero_names.read_text(encoding="utf-8"))
+    have = {int(f.stem) for f in (public / "heroes").glob("*.webp") if f.stem.isdigit()}
+    table = {k: v for k, v in sorted(names.items(), key=lambda kv: int(kv[0])) if int(k) in have}
+    out = Path(__file__).resolve().parents[1] / "src" / "lib" / "hero-names.json"
+    out.write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"hero names: {len(table)}")

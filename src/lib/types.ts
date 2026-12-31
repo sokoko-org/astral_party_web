@@ -195,6 +195,120 @@ export interface Stats {
   pairs: PairRate[];
   relics: Record<"pve" | "pvp", { games: number; items: RelicRate[] }>;
   baseline: Record<"pve" | "pvp", Record<string, number | null>>;
+  difficulties: DifficultyRow[];
+  difficulty_trend: {
+    daily: DifficultyPoint[];
+    monthly: DifficultyPoint[];
+  };
+  slots: SlotRate[];
+  hero_months: (HeroRate & { month: string })[];
+}
+
+export interface DifficultyRow {
+  mode: "pve" | "pvp";
+  difficulty: number | null;
+  games: number;
+  player_games: number | null;
+  clear_rate: number | null;
+  avg_rounds: number | null;
+  avg_damage: number | null;
+  dc_rate: number | null;
+}
+
+export interface DifficultyPoint {
+  day?: string;
+  month?: string;
+  difficulty: number;
+  games: number;
+  clear_rate: number | null;
+}
+
+export interface SlotRate {
+  mode: "pve" | "pvp";
+  difficulty: number | null;
+  slot: number;
+  games: number;
+  firsts: number;
+  avg_rank: number | null;
+}
+
+export type HeroStatKey =
+  | "damage"
+  | "injured"
+  | "healing"
+  | "kills"
+  | "deaths"
+  | "move"
+  | "gold"
+  | "transfer"
+  | "dc";
+
+export interface HeroModeDetail {
+  games: number;
+  first_rate: number | null;
+  first_rate_rank: number | null;
+  avg_rank: number | null;
+  avg_rank_rank: number | null;
+  ranked: number;
+  stats: Record<HeroStatKey, { value: number | null; rank: number | null }>;
+}
+
+export interface HeroDetail {
+  hero_id: number;
+  name: string | null;
+  season: string;
+  generated_at: number;
+  modes: Partial<Record<"pve" | "pvp", HeroModeDetail>>;
+  difficulties: {
+    difficulty: number;
+    games: number;
+    clear_rate: number | null;
+    rank: number | null;
+    ranked: number;
+  }[];
+  maps: {
+    map_id: number;
+    name: string | null;
+    games: number;
+    clear_rate: number | null;
+  }[];
+  slots: Record<
+    "pve" | "pvp",
+    {
+      slot: number;
+      games: number;
+      first_rate: number | null;
+      avg_rank: number | null;
+    }[]
+  >;
+  partners: {
+    hero_id: number;
+    name: string | null;
+    games: number;
+    clear_rate: number | null;
+  }[];
+  relics: Record<
+    "pve" | "pvp",
+    {
+      games: number;
+      items: {
+        relic_id: number;
+        name: string | null;
+        games: number;
+        pick_rate: number | null;
+        first_picks: number;
+        first_rate: number | null;
+        avg_order: number | null;
+      }[];
+    }
+  >;
+  months: {
+    month: string;
+    mode: "pve" | "pvp";
+    games: number;
+    first_rate: number | null;
+    avg_rank: number | null;
+  }[];
 }
 
 export interface PairRate {

@@ -1,11 +1,54 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
+
+const DESCRIPTION =
+  "吉星派对 (Astral Party) 数据站. 按 UID 查玩家战绩与偏好，角色胜率、双人组合、常用筹码、难度与号位统计";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "星盘 · 吉星派对数据", template: "%s · 星盘" },
-  description: "吉星派对玩家战绩查询",
-  openGraph: { siteName: "星盘 Astrolabe", locale: "zh_CN", type: "website" },
+  description: DESCRIPTION,
+  keywords: [
+    "吉星派对",
+    "Astral Party",
+    "战绩查询",
+    "角色胜率",
+    "筹码",
+    "排行",
+    "星引擎 Party"
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    siteName: "星盘 Astrolabe",
+    locale: "zh_CN",
+    type: "website",
+    title: "星盘 · 吉星派对数据",
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: "星盘 · 吉星派对数据",
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "星盘",
+  alternateName: "Astrolabe",
+  url: SITE_URL,
+  description: DESCRIPTION,
+  inLanguage: "zh-CN",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/player/{uid}`,
+    "query-input": "required name=uid",
+  },
 };
 
 export const viewport: Viewport = {
@@ -30,6 +73,10 @@ export default function RootLayout({
         </Script>
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
         <div className="sky" aria-hidden />
         <SiteHead />
         <main className="wrap">{children}</main>

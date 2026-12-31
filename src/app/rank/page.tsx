@@ -1,14 +1,19 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HeroAvatar } from "@/components/HeroAvatar";
+import { TrendChart } from "@/components/TrendChart";
 import { Card, ErrorBox, Loading, Meter, Segmented } from "@/components/ui";
 import { difficultyName, num, pct, splitName } from "@/lib/format";
 import { RelicIcon } from "@/components/RelicIcon";
 import type {
+  DifficultyPoint,
+  DifficultyRow,
   HeroRate,
   MapRate,
   PairRate,
   RelicRate,
+  SlotRate,
   Stats,
 } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -28,7 +33,15 @@ export default function RankPage() {
       {state.status === "error" && <ErrorBox state={state} />}
       {state.status === "ok" && (
         <>
-          <HeroRates heroes={state.data.heroes} />
+          <DifficultyOverview
+            rows={state.data.difficulties}
+            trend={state.data.difficulty_trend}
+          />
+          <HeroRates
+            heroes={state.data.heroes}
+            months={state.data.hero_months}
+          />
+          <SlotRates slots={state.data.slots} />
           <PairRates pairs={state.data.pairs} />
           <RelicRates relics={state.data.relics} />
           <MapRates maps={state.data.maps} />
@@ -47,9 +60,27 @@ interface Row {
   rankN: number;
 }
 
-function HeroRates({ heroes }: { heroes: HeroRate[] }) {
+function HeroRates({
+  heroes: seasonRows,
+  months,
+}: {
+  heroes: HeroRate[];
+  months: Stats["hero_months"];
+}) {
   const [mode, setMode] = useState<"pve" | "pvp">("pve");
   const [showAll, setShowAll] = useState(false);
+  const [period, setPeriod] = useState("season");
+  const monthList = useMemo(
+    () => [...new Set(months.map((m) => m.month))].sort().reverse(),
+    [months],
+  );
+  const heroes = useMemo(
+    () =>
+      period === "season"
+        ? seasonRows
+        : months.filter((m) => m.month === period),
+    [period, seasonRows, months],
+  );
   const diffs = useMemo(() => {
     const m = new Map<number, number>();
     for (const h of heroes)
@@ -104,7 +135,7 @@ function HeroRates({ heroes }: { heroes: HeroRate[] }) {
         mode === "pve"
           ? "合作：通关人次 / 人次，按难度分开"
           : "对战：按平均名次排序，第一率约为 1/人数"
-      } · 少于 ${MIN_HERO_GAMES} 人次不列出`}
+      } · 少于 ${MIN_HERO_GAMES} 人次不列出 · 点角色看详情`}
       actions={
         <Segmented
           label="模式"
@@ -117,8 +148,22 @@ function HeroRates({ heroes }: { heroes: HeroRate[] }) {
         />
       }
     >
-      {mode === "pve" && diffs.length > 1 && (
-        <div className="toolbar rank-filter">
+      <div className="toolbar rank-filter">
+        {monthList.length > 0 && (
+          <Segmented
+            label="时间"
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: "season", label: "本赛季" },
+              ...monthList.map((m) => ({
+                value: m,
+                label: `${Number(m.slice(5))} 月`,
+              })),
+            ]}
+          />
+        )}
+        {mode === "pve" && diffs.length > 1 && (
           <Segmented
             label="难度"
             value={diff}
@@ -131,8 +176,8 @@ function HeroRates({ heroes }: { heroes: HeroRate[] }) {
               { value: "all", label: "全部" },
             ]}
           />
-        </div>
-      )}
+        )}
+      </div>
       {rows.length === 0 ? (
         <p className="empty">样本还不够</p>
       ) : (
@@ -151,7 +196,7 @@ function HeroRates({ heroes }: { heroes: HeroRate[] }) {
               const rank = r.rankN ? r.rankSum / r.rankN : null;
               return (
                 <li key={r.id}>
-                  <div className="ranking-row static">
+                  <Link className="ranking-row" href={`/hero/${r.id}`}>
                     <HeroAvatar id={r.id} name={name} />
                     <span className="name">
                       <strong>{name}</strong>
@@ -170,7 +215,7 @@ function HeroRates({ heroes }: { heroes: HeroRate[] }) {
                     <span className="n dim">
                       {mode === "pve" ? num(r.games) : pct(rate)}
                     </span>
-                  </div>
+                  </Link>
                 </li>
               );
             })}
@@ -393,6 +438,183 @@ function RelicRates({ relics }: { relics: Stats["relics"] }) {
             </button>
           )}
         </>
+      )}
+    </Card>
+  );
+}
+
+function DifficultyOverview({
+  rows,
+  trend,
+}: {
+  rows: DifficultyRow[];
+  trend: Stats["difficulty_trend"];
+}) {
+  const [scale, setScale] = useState<"daily" | "monthly">("daily");
+  const points: DifficultyPoint[] = trend[scale];
+  const { diff, setDiff, options } = useDifficulty(points);
+  const series = useMemo(() => {
+    const by = new Map<string, { games: number; clears: number }>();
+    for (const p of points) {
+      if (diff !== "all" && String(p.difficulty) !== diff) continue;
+      const key = (scale === "daily" ? p.day : p.month) ?? "";
+      const r = by.get(key) ?? { games: 0, clears: 0 };
+      r.games += p.games;
+      r.clears += (p.clear_rate ?? 0) * p.games;
+      by.set(key, r);
+    }
+    return [...by.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([label, r]) => ({
+        label,
+        value: r.games ? r.clears / r.games : null,
+        games: r.games,
+      }));
+  }, [points, diff, scale]);
+  if (!rows.length) return null;
+  return (
+    <Card
+      title="难度概览"
+      note="本赛季各难度的场次与表现；通关率、伤害、掉线率按人次"
+    >
+      <div className="table-wrap">
+        <table className="data compact">
+          <thead>
+            <tr>
+              <th>难度</th>
+              <th>场次</th>
+              <th>通关率</th>
+              <th>平均轮数</th>
+              <th>人均伤害</th>
+              <th>掉线率</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={`${r.mode}:${r.difficulty}`}>
+                <th scope="row">
+                  {r.mode === "pvp" || r.difficulty == null ? (
+                    <span className="tag">对战</span>
+                  ) : (
+                    <span className={`tag tag-diff tag-diff-${r.difficulty}`}>
+                      {difficultyName(r.difficulty)}
+                    </span>
+                  )}
+                </th>
+                <td>{num(r.games)}</td>
+                <td>{r.clear_rate == null ? "—" : pct(r.clear_rate * 100)}</td>
+                <td>{num(r.avg_rounds, 1)}</td>
+                <td>{num(r.avg_damage)}</td>
+                <td>{r.dc_rate == null ? "—" : pct(r.dc_rate * 100)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="toolbar rank-filter trend-filter">
+        <Segmented
+          label="粒度"
+          value={scale}
+          onChange={setScale}
+          options={[
+            { value: "daily", label: "近 60 天" },
+            { value: "monthly", label: "按月" },
+          ]}
+        />
+        <Segmented
+          label="难度"
+          value={diff}
+          onChange={setDiff}
+          options={options}
+        />
+      </div>
+      <TrendChart
+        points={series}
+        title={`合作${diff === "all" ? "全部难度" : difficultyName(Number(diff))}通关率走势`}
+      />
+    </Card>
+  );
+}
+
+function SlotRates({ slots }: { slots: SlotRate[] }) {
+  const [mode, setMode] = useState<"pve" | "pvp">("pve");
+  const pve = useMemo(() => slots.filter((s) => s.mode === "pve"), [slots]);
+  const { diff, setDiff, options, many } = useDifficulty(pve);
+  const rows = useMemo(() => {
+    const by = new Map<
+      number,
+      { games: number; firsts: number; rankSum: number }
+    >();
+    for (const s of slots) {
+      if (s.mode !== mode) continue;
+      if (mode === "pve" && diff !== "all" && String(s.difficulty) !== diff)
+        continue;
+      const r = by.get(s.slot) ?? { games: 0, firsts: 0, rankSum: 0 };
+      r.games += s.games;
+      r.firsts += s.firsts;
+      r.rankSum += (s.avg_rank ?? 0) * s.games;
+      by.set(s.slot, r);
+    }
+    return [...by.entries()].sort((a, b) => a[0] - b[0]);
+  }, [slots, mode, diff]);
+  if (!slots.length) return null;
+  return (
+    <Card
+      title="号位"
+      note={
+        mode === "pve"
+          ? "合作：各号位的通关率（人次）"
+          : "对战：各号位的平均名次与第一率"
+      }
+      actions={
+        <Segmented
+          label="模式"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "pve", label: "合作" },
+            { value: "pvp", label: "对战" },
+          ]}
+        />
+      }
+    >
+      {mode === "pve" && many && (
+        <div className="toolbar rank-filter">
+          <Segmented
+            label="难度"
+            value={diff}
+            onChange={setDiff}
+            options={options}
+          />
+        </div>
+      )}
+      {rows.length === 0 ? (
+        <p className="empty">样本还不够</p>
+      ) : (
+        <ul className="share-list slot-list">
+          {rows.map(([slot, r]) => {
+            const rate = r.games ? (r.firsts / r.games) * 100 : 0;
+            const rank = r.games ? r.rankSum / r.games : null;
+            return (
+              <li key={slot}>
+                <span className="share-name">{slot} 号位</span>
+                <Meter
+                  value={mode === "pve" ? rate : rank ? 5 - rank : 0}
+                  max={mode === "pve" ? 100 : 4}
+                />
+                <span className="share-value">
+                  {mode === "pve" ? pct(rate) : `均名次 ${num(rank, 2)}`}
+                  <small>
+                    {" "}
+                    {mode === "pve"
+                      ? `${num(r.games)} 人次`
+                      : `第一 ${pct(rate)}`}
+                  </small>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </Card>
   );

@@ -25,7 +25,11 @@ function cacheHeader(status: number, policy: CachePolicy): string {
 }
 
 async function fixture(path: string): Promise<Response> {
-  const name = path.startsWith("/stats") ? "stats.json" : "player.json";
+  const name = path.startsWith("/stats")
+    ? "stats.json"
+    : path.startsWith("/hero")
+      ? "hero.json"
+      : "player.json";
   try {
     const body = await readFile(
       join(process.cwd(), ".dev-fixtures", name),
