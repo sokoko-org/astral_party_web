@@ -7,7 +7,6 @@ import { HeroAvatar } from "@/components/HeroAvatar";
 import { RadarChart, ratio, ratioDisplay } from "@/components/RadarChart";
 import { SearchBox } from "@/components/SearchBox";
 import { Card, ErrorBox, Loading, Meter, Segmented } from "@/components/ui";
-import { BASELINE } from "@/lib/baseline";
 import {
   MODE_NAME,
   ago,
@@ -18,7 +17,7 @@ import {
   pct,
   splitName,
 } from "@/lib/format";
-import type {
+import type { Stats,
   Insights,
   Mode,
   ModeSummary,
@@ -60,6 +59,8 @@ function nickHue(nick: string): number {
 }
 
 function Player({ d }: { d: Insights }) {
+  const stats = useApi<Stats>("/api/stats");
+  const live = stats.status === "ok" ? stats.data.baseline : undefined;
   const pve = d.pve.games ? d.pve : null;
   const pvp = d.pvp.games ? d.pvp : null;
   const mainMode: Mode = (pvp?.games ?? 0) > (pve?.games ?? 0) ? "pvp" : "pve";
@@ -159,6 +160,7 @@ function Player({ d }: { d: Insights }) {
           mode={mode}
           onMode={switchMode}
           hue={(h + 80) % 360}
+          live={live}
         />
       )}
       <TitlesCard d={d} mode={mode} onMode={switchMode} hue={(h + 100) % 360} />
@@ -409,11 +411,13 @@ function CombatCard({
   mode: filter,
   onMode,
   hue,
+  live,
 }: {
   combat: ModeSummary[];
   mode: "all" | Mode;
   onMode: (m: "all" | Mode) => void;
   hue?: number;
+  live?: Stats["baseline"];
 }) {
   const shown =
     filter === "all" ? combat : combat.filter((c) => c.mode === filter);
@@ -423,45 +427,46 @@ function CombatCard({
       ? [...combat].sort((a, b) => b.games - a.games)[0]
       : shown[0];
   const mode = (main?.mode === "pve" ? "pve" : "pvp") as "pve" | "pvp";
-  const base = BASELINE[mode];
+  const b = live?.[mode];
+  const base = (key: string) => b?.[key] ?? 0;
   const axes = main
     ? [
         {
           label: "输出",
-          value: ratio(main.avg_damage, base.damage),
-          display: ratioDisplay(main.avg_damage, base.damage),
+          value: ratio(main.avg_damage, base("damage")),
+          display: ratioDisplay(main.avg_damage, base("damage")),
         },
         {
           label: "击倒",
-          value: ratio(main.avg_kills, base.kills),
-          display: ratioDisplay(main.avg_kills, base.kills, 2),
+          value: ratio(main.avg_kills, base("kills")),
+          display: ratioDisplay(main.avg_kills, base("kills"), 2),
         },
         {
           label: "承伤",
-          value: ratio(main.avg_injured, base.injured),
-          display: ratioDisplay(main.avg_injured, base.injured),
+          value: ratio(main.avg_injured, base("injured")),
+          display: ratioDisplay(main.avg_injured, base("injured")),
         },
         {
           label: "治疗",
-          value: ratio(main.avg_healing, base.healing),
-          display: ratioDisplay(main.avg_healing, base.healing, 2),
+          value: ratio(main.avg_healing, base("healing")),
+          display: ratioDisplay(main.avg_healing, base("healing"), 2),
         },
         {
           label: "机动",
-          value: ratio(main.avg_move, base.move),
-          display: ratioDisplay(main.avg_move, base.move),
+          value: ratio(main.avg_move, base("move")),
+          display: ratioDisplay(main.avg_move, base("move")),
         },
         {
           label: "发育",
-          value: ratio(main.avg_total_gold, base.gold),
-          display: ratioDisplay(main.avg_total_gold, base.gold),
+          value: ratio(main.avg_total_gold, base("gold")),
+          display: ratioDisplay(main.avg_total_gold, base("gold")),
         },
         ...(mode === "pve"
           ? [
               {
                 label: "转账",
-                value: ratio(main.avg_transfer, base.transfer),
-                display: ratioDisplay(main.avg_transfer, base.transfer, 2),
+                value: ratio(main.avg_transfer, base("transfer")),
+                display: ratioDisplay(main.avg_transfer, base("transfer"), 2),
               },
             ]
           : []),

@@ -1246,7 +1246,6 @@ path.s2 {
   pointer-events: none;
 }
 
-/* 暗色：跟随系统（无手动设置时），或手动 data-theme='dark' */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -1469,4 +1468,24 @@ path.s2 {
   .facts {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.ranking-row.static {
+  cursor: default;
+}
+.more {
+  display: block;
+  margin: 8px auto 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.more:hover {
+  background: var(--wash);
+  color: var(--ink);
 }

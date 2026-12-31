@@ -31,17 +31,14 @@ export interface ModeSummary {
   boss_rate: number | null;
   clear_rate?: number | null;
   first_rate?: number | null;
-  /** 有结算数据（可计算称号）的场次 */
   settled?: number;
 }
 
-/** 常获称号：该模式下获得某个结算称号的次数 */
 export interface TitleStat {
   type: number;
   title: string;
   desc: string;
   times: number;
-  /** 次数 / 有结算数据的场次（%） */
   rate: number | null;
 }
 
@@ -189,8 +186,30 @@ export interface Stats {
     pvp: number;
     first_at: number | null;
     last_at: number | null;
-    avg_rounds: number | null;
     players: number;
   };
   daily: StatsDay[];
+  season: string;
+  heroes: HeroRate[];
+  maps: MapRate[];
+  baseline: Record<"pve" | "pvp", Record<string, number | null>>;
+}
+
+export interface HeroRate {
+  hero_id: number;
+  name: string | null;
+  mode: "pve" | "pvp";
+  difficulty: number | null;
+  games: number;
+  firsts: number;
+  avg_rank: number | null;
+}
+
+export interface MapRate {
+  map_id: number;
+  name: string | null;
+  difficulty: number;
+  games: number;
+  clear_rate: number | null;
+  avg_rounds: number | null;
 }
